@@ -2,14 +2,7 @@
 
 A full-stack educational net-banking application built with Java 17, Spring Boot 3, and vanilla JavaScript.
 
-> **⚠️ Educational project — not affiliated with any real bank, and not production-hardened.** All transactions are simulated. MPIN verification is simulated. Do not use real banking credentials.
 
-[![Java 17](https://img.shields.io/badge/Java-17-007396?logo=java)](https://adoptium.net/)
-[![Spring Boot 3.3.2](https://img.shields.io/badge/Spring%20Boot-3.3.2-6DB33F?logo=spring-boot)](https://spring.io/projects/spring-boot)
-[![MySQL 8](https://img.shields.io/badge/MySQL-8-00758F?logo=mysql)](https://www.mysql.com/)
-[![H2](https://img.shields.io/badge/H2-Database-00689B?logo=h2database)](https://www.h2database.com/)
-[![JWT jjwt](https://img.shields.io/badge/JWT-jjwt-011.5-blue)](https://github.com/jwtk/jjwt)
-[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 
 ## Table of Contents
 
