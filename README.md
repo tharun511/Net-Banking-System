@@ -1,11 +1,11 @@
 # Tharun Net Banking — Online Banking System
 
-A full-stack educational net-banking application built with Java 17, Spring Boot 3, and vanilla JavaScript.
+A full-stack net-banking application built with Java 17, Spring Boot 3, and vanilla JavaScript.
 
 
 ## About
 
-Tharun Net Banking is an educational full-stack simulation of an online banking system. It demonstrates:
+Tharun Net Banking is a full-stack simulation of an online banking system. It demonstrates:
 
 - Spring Boot 3 REST API development with layered architecture (Controller → Service → Repository)
 - JWT-based authentication and authorization with BCrypt password hashing
@@ -264,7 +264,7 @@ Frontend testing is manual — open `http://localhost:5500` and exercise registr
 
 ## Security Notes
 
-This is an **educational simulation**, not a production banking system. Read these notes before treating anything here as production-ready:
+This is not a production banking system. Read these notes before treating anything here as production-ready:
 
 - **Passwords** are BCrypt-hashed (cost 12); never stored or logged in plaintext.
 - **JWT** is HS256-signed, expires in 30 minutes, and is validated on every request.
@@ -286,7 +286,6 @@ This is an **educational simulation**, not a production banking system. Read the
 | Reference numbers | Timestamp + random suffix (collision possible at extreme volume) | Documented |
 | No `toString()`/`equals()`/`hashCode()` | Entities lack these methods | Minor |
 
-None of these affect the application's expected behavior as an educational demo.
 
 ## Code Quality
 
@@ -316,4 +315,4 @@ MIT License. See [LICENSE](LICENSE) for details.
 
 ---
 
-*Tharun Net Banking — an educational full-stack Java project. Not affiliated with any real bank.*
+*Tharun Net Banking — a full-stack Java project. Not affiliated with any real bank.*
