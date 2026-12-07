@@ -275,16 +275,6 @@ This is not a production banking system. Read these notes before treating anythi
 - **CORS** allows all origins (`*`) for local convenience. Lock this down to your actual frontend origin before deploying.
 - **Secrets** (JWT secret, DB credentials) must come from environment variables, never committed to version control.
 
-## Known Limitations
-
-| Area | Limitation | Status |
-|------|-----------|--------|
-| Locking | `String.intern()` used for synchronized locking — functional but not ideal for production | Documented |
-| Daily transfer limit | Enforced per-transaction, not aggregated across a day | Documented |
-| Beneficiary cooling period | Comment mentions cooling period; status is always "ACTIVE" | Documented |
-| MPIN | Simulated only — no actual verification | Documented |
-| Reference numbers | Timestamp + random suffix (collision possible at extreme volume) | Documented |
-| No `toString()`/`equals()`/`hashCode()` | Entities lack these methods | Minor |
 
 
 ## Code Quality
@@ -297,17 +287,7 @@ This is not a production banking system. Read these notes before treating anythi
 - Semantic HTML5 with ARIA attributes and keyboard navigation (skip links, `role="dialog"`, `aria-live`)
 - 25 passing unit tests covering auth, accounts, transactions, beneficiaries, and JWT
 
-## Contributing
 
-Contributions are welcome! This is an educational project, so please:
-
-1. Keep changes minimal and focused — don't introduce new technologies
-2. Preserve existing functionality and security practices
-3. Add or update tests for any behavior change
-4. Update the README if you change setup, API, or features
-5. Follow the existing code style and documentation conventions
-
-Please open an issue first to discuss proposed changes.
 
 ## License
 
