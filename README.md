@@ -3,25 +3,6 @@
 A full-stack educational net-banking application built with Java 17, Spring Boot 3, and vanilla JavaScript.
 
 
-
-## Table of Contents
-
-- [About](#about)
-- [Tech Stack](#tech-stack)
-- [Features](#features)
-- [Project Structure](#project-structure)
-- [Getting Started](#getting-started)
-  - [Backend (Spring Boot API)](#backend-spring-boot-api)
-  - [Frontend (Static HTML/JS)](#frontend-static-htmljs)
-- [Environment Variables](#environment-variables)
-- [API Reference](#api-reference)
-- [Testing](#testing)
-- [Security Notes](#security-notes)
-- [Known Limitations](#known-limitations)
-- [Code Quality](#code-quality)
-- [Contributing](#contributing)
-- [License](#license)
-
 ## About
 
 Tharun Net Banking is an educational full-stack simulation of an online banking system. It demonstrates:
