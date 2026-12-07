@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Open a new savings account with Tharun Net Banking.">
+    <title>Open an Account — Tharun Net Banking</title>
+    <link rel="stylesheet" href="../css/style.css">
+</head>
+<body>
+
+<!-- Skip link for keyboard users -->
+<a href="#main-content" class="skip-link">Skip to main content</a>
+
+<!-- Top navigation bar -->
+<header class="topbar" role="banner">
+    <div class="topbar__brand">
+        <a href="../index.html" aria-label="Tharun Net Banking — Home">
+            <div class="crest" aria-hidden="true">T B</div>
+            <div class="topbar__brand-text">
+                Tharun Net Banking<small>SECURE · DIGITAL · TRUSTED</small>
+            </div>
+        </a>
+    </div>
+    <div class="topbar__actions" aria-label="Header actions">
+        <a href="login.html" class="btn btn-outline">Login</a>
+    </div>
+</header>
+
+<!-- Account registration form -->
+<main class="auth-shell" id="main-content" role="main">
+    <div class="auth-shell__panel" aria-labelledby="register-heading">
+        <h1 id="register-heading">Open a savings account in minutes.</h1>
+        <p>Fill in your details below. On success we'll generate your Customer ID and a new savings account number instantly — this is a self-contained demo, no real KYC involved.</p>
+    </div>
+    <div class="auth-shell__form" aria-labelledby="register-form-heading">
+        <div class="card" style="max-width:460px;">
+            <h2 id="register-form-heading">Create your account</h2>
+            <p class="sub">All fields are required unless marked optional.</p>
+
+            <div id="alertBox" class="alert alert-error" role="alert" aria-live="polite"></div>
+            <div id="successBox" class="alert alert-success" role="status" aria-live="polite"></div>
+
+            <form id="registerForm" novalidate>
+                <div class="field">
+                    <label for="fullName">Full Name</label>
+                    <input type="text" id="fullName" name="fullName" required>
+                </div>
+                <div class="field-row">
+                    <div class="field">
+                        <label for="email">Email</label>
+                        <input type="email" id="email" name="email" required>
+                    </div>
+                    <div class="field">
+                        <label for="mobile">Mobile (10 digits)</label>
+                        <input type="tel" id="mobile" name="mobile" maxlength="10" pattern="\d{10}" required>
+                    </div>
+                </div>
+                <div class="field-row">
+                    <div class="field">
+                        <label for="username">Choose Username</label>
+                        <input type="text" id="username" name="username" minlength="5" required>
+                    </div>
+                    <div class="field">
+                        <label for="password">Choose Password</label>
+                        <input type="password" id="password" name="password" minlength="8" required>
+                        <div class="hint">Minimum 8 characters</div>
+                    </div>
+                </div>
+                <div class="field-row">
+                    <div class="field">
+                        <label for="panNumber">PAN Number (optional)</label>
+                        <input type="text" id="panNumber" name="panNumber">
+                    </div>
+                    <div class="field">
+                        <label for="initialDeposit">Initial Deposit (₹)</label>
+                        <input type="number" id="initialDeposit" name="initialDeposit" min="0" step="0.01" value="1000" required>
+                    </div>
+                </div>
+                <button type="submit" class="btn btn-primary" id="registerBtn">Create Account</button>
+            </form>
+            <p class="foot-links">Already registered? <a href="login.html" style="color:var(--maroon-700);font-weight:600;">Log in</a></p>
+        </div>
+    </div>
+</main>
+
+<script src="../js/api.js"></script>
+<script>
+    // Get form elements
+    const form = document.getElementById("registerForm");
+    const alertBox = document.getElementById("alertBox");
+    const successBox = document.getElementById("successBox");
+    const registerBtn = document.getElementById("registerBtn");
+
+    // Handle registration form submission
+    form.addEventListener("submit", async (e) => {
+        e.preventDefault();
+        alertBox.classList.remove("show");
+        successBox.classList.remove("show");
+        registerBtn.disabled = true;
+        registerBtn.textContent = "Creating account…";
+
+        try {
+            // Send registration request to API
+            const data = await Api.register({
+                fullName: document.getElementById("fullName").value.trim(),
+                email: document.getElementById("email").value.trim(),
+                mobile: document.getElementById("mobile").value.trim(),
+                username: document.getElementById("username").value.trim(),
+                password: document.getElementById("password").value,
+                panNumber: document.getElementById("panNumber").value.trim(),
+                initialDeposit: parseFloat(document.getElementById("initialDeposit").value || "0")
+            });
+
+            // Save customer ID to sessionStorage
+            sessionStorage.setItem("ub_customerId", data.customerId);
+
+            // If accountNumber is not in response, try to fetch it via login
+            let accountNumber = data.accountNumber;
+            if (!accountNumber) {
+                try {
+                    const loginData = await Api.login({
+                        username: document.getElementById("username").value.trim(),
+                        password: document.getElementById("password").value
+                    });
+                    sessionStorage.setItem("ub_token", loginData.token);
+
+                    const accounts = await Api.myAccounts();
+                    if (accounts.length > 0) {
+                        accountNumber = accounts[0].accountNumber;
+                    }
+                } catch (loginErr) {
+                    // If login fails, continue without account number
+                    console.warn("Could not fetch account number after registration:", loginErr);
+                }
+            }
+
+            // Save account number to sessionStorage if we got it
+            if (accountNumber) {
+                sessionStorage.setItem("ub_accountNumber", accountNumber);
+            }
+
+            // Show success message with customer ID and account number
+            const displayAccNum = accountNumber || "will be shown after login";
+            successBox.textContent = `Account created! Your Customer ID: ${data.customerId}, Account Number: ${displayAccNum}. Redirecting to login…`;
+            successBox.classList.add("show");
+
+            // Redirect to login after delay
+            setTimeout(() => window.location.href = "login.html", 2500);
+        } catch (err) {
+            alertBox.textContent = err.message;
+            alertBox.classList.add("show");
+            registerBtn.disabled = false;
+            registerBtn.textContent = "Create Account";
+        }
+    });
+</script>
+</body>
+</html>

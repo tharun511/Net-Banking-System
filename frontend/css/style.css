@@ -1,0 +1,570 @@
+/* ==========================================================
+   Union-style Net Banking — Design Tokens
+   Palette: deep maroon (trust/heritage) + antique gold (value)
+   Type: Merriweather (display/serif, restrained) + Inter (body/UI)
+   ========================================================== */
+
+/* Google Fonts import */
+@import url('https://fonts.googleapis.com/css2?family=Merriweather:wght@700;900&family=Inter:wght@400;500;600;700&display=swap');
+
+/* ==========================================================
+   CSS Custom Properties (Design Tokens)
+   ========================================================== */
+:root {
+    /* Maroon scale (brand primary) */
+    --maroon-900: #4a0e17;
+    --maroon-700: #6e1423;
+    --maroon-600: #831a2b;
+    --maroon-500: #a3263b;
+
+    /* Gold scale (brand accent) */
+    --gold-500: #c9962c;
+    --gold-300: #e3bd6a;
+    --gold-400: #d4ac00;
+
+    /* Cream neutrals (backgrounds) */
+    --cream-100: #faf7f2;
+    --cream-200: #f2ece2;
+    --cream-50: #fffdf8;
+
+    /* Ink neutrals (text) */
+    --ink-900: #241a17;
+    --ink-600: #5c4f4a;
+    --ink-400: #8a7f75;
+
+    /* Border/divider */
+    --line: #e4dcd0;
+
+    /* Semantic colors */
+    --green-700: #1e6b45;  /* Success/credit */
+    --green-500: #2e8b57;
+    --red-700: #a3222f;    /* Error/debit */
+    --red-500: #c04040;
+
+    /* Accent colors for UI elements */
+    --blue-500: #3b82f6;
+    --purple-500: #8b5cf6;
+    --teal-500: #14b8a6;
+
+    /* Spacing & layout */
+    --radius: 10px;
+    --radius-sm: 6px;
+    --shadow: 0 10px 30px -12px rgba(74, 14, 23, 0.25);
+    --shadow-sm: 0 2px 8px rgba(74, 14, 23, 0.1);
+}
+
+/* ==========================================================
+   Base / Reset
+   ========================================================== */
+* { box-sizing: border-box; }
+
+body {
+    margin: 0;
+    font-family: 'Inter', sans-serif;
+    background: var(--cream-100);
+    color: var(--ink-900);
+    -webkit-font-smoothing: antialiased;
+}
+
+/* Headings use Merriweather serif for brand consistency */
+h1, h2, h3, .brand-word {
+    font-family: 'Merriweather', serif;
+    font-weight: 900;
+    letter-spacing: -0.01em;
+}
+
+a { color: inherit; text-decoration: none; }
+
+/* ==========================================================
+   Skip Link (Keyboard Navigation)
+   ========================================================== */
+.skip-link {
+    position: absolute;
+    top: -40px;
+    left: 6px;
+    background: var(--maroon-700);
+    color: #fff;
+    padding: 8px 12px;
+    border-radius: var(--radius-sm);
+    font-size: 13px;
+    font-weight: 600;
+    z-index: 100;
+    transition: top 0.2s;
+}
+.skip-link:focus {
+    top: 6px;
+}
+
+/* ==========================================================
+   Top Ticker (Security Announcements)
+   ========================================================== */
+.ticker {
+    background: var(--maroon-900);
+    color: var(--gold-300);
+    font-size: 12px;
+    letter-spacing: 0.04em;
+    padding: 6px 0;
+    overflow: hidden;
+    white-space: nowrap;
+}
+.ticker__track {
+    display: inline-block;
+    padding-left: 100%;
+    animation: scroll-left 32s linear infinite;
+}
+@keyframes scroll-left {
+    from { transform: translateX(0); }
+    to { transform: translateX(-100%); }
+}
+.ticker__track span { margin-right: 48px; }
+
+/* ==========================================================
+   Top Navigation Bar
+   ========================================================== */
+.topbar {
+    background: var(--maroon-700);
+    color: #fff;
+    padding: 14px 32px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+}
+.topbar__brand { display: flex; align-items: center; gap: 10px; }
+.topbar__brand .crest {
+    width: 34px; height: 34px; border-radius: 50%;
+    background: var(--gold-500);
+    display: flex; align-items: center; justify-content: center;
+    color: var(--maroon-900); font-family: 'Merriweather', serif; font-weight: 900;
+}
+.topbar__brand-text { font-family: 'Merriweather', serif; font-size: 19px; font-weight: 700; }
+.topbar__brand-text small {
+    display: block;
+    font-family: 'Inter', sans-serif;
+    font-size: 10.5px;
+    font-weight: 400;
+    letter-spacing: .12em;
+    color: var(--gold-300);
+}
+.topbar__actions { display: flex; gap: 10px; align-items: center; }
+
+/* ==========================================================
+   Button Components
+   ========================================================== */
+.btn {
+    font-family: 'Inter', sans-serif;
+    font-weight: 600;
+    font-size: 14px;
+    padding: 10px 20px;
+    border-radius: 6px;
+    border: none;
+    cursor: pointer;
+    transition: transform .12s ease, box-shadow .12s ease, background .12s ease;
+}
+.btn:active { transform: translateY(1px); }
+
+/* Gold button - primary CTA */
+.btn-gold { background: var(--gold-500); color: var(--maroon-900); }
+.btn-gold:hover { background: var(--gold-300); }
+
+/* Outline button - secondary actions */
+.btn-outline { background: transparent; border: 1px solid rgba(255,255,255,.5); color: #fff; }
+.btn-outline:hover { background: rgba(255,255,255,.12); }
+
+/* Primary button (maroon) - form submissions */
+.btn-primary { background: var(--maroon-700); color: #fff; width: 100%; padding: 13px; font-size: 15px; }
+.btn-primary:hover { background: var(--maroon-600); }
+.btn-primary:disabled { opacity: .6; cursor: not-allowed; }
+
+/* Link-style button */
+.btn-link { background: none; border: none; color: var(--maroon-700); font-weight: 600; cursor: pointer; text-decoration: underline; padding: 0; font-size: 14px; }
+
+/* Danger outline button - destructive actions */
+.btn-danger-outline { background: #fff; border: 1px solid var(--red-700); color: var(--red-700); }
+
+/* ==========================================================
+   Auth Pages (Login/Register)
+   ========================================================== */
+.auth-shell {
+    min-height: calc(100vh - 34px);
+    display: grid;
+    grid-template-columns: 1.1fr 1fr;
+}
+@media (max-width: 860px) {
+    .auth-shell { grid-template-columns: 1fr; }
+    .auth-shell__panel { display: none; }
+}
+
+.auth-shell__panel {
+    background: radial-gradient(circle at 20% 20%, var(--maroon-600), var(--maroon-900) 70%);
+    color: #fff;
+    padding: 64px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    position: relative;
+    overflow: hidden;
+}
+.auth-shell__panel::after {
+    content: "";
+    position: absolute; right: -120px; bottom: -120px;
+    width: 340px; height: 340px; border-radius: 50%;
+    border: 1px solid rgba(227,189,106,.25);
+}
+.auth-shell__panel h1 { font-size: 40px; line-height: 1.15; margin: 0 0 18px; max-width: 480px; }
+.auth-shell__panel p { color: rgba(255,255,255,.8); font-size: 15px; max-width: 420px; line-height: 1.6; }
+.auth-shell__stats { display: flex; gap: 40px; margin-top: 48px; }
+.auth-shell__stats div strong { display: block; font-family: 'Merriweather', serif; font-size: 26px; color: var(--gold-300); }
+.auth-shell__stats div span { font-size: 12px; color: rgba(255,255,255,.7); }
+
+.auth-shell__form {
+    display: flex; align-items: center; justify-content: center; padding: 40px 24px;
+}
+
+.card {
+    background: #fff;
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+    padding: 40px;
+    width: 100%;
+    max-width: 420px;
+}
+.card h2 { font-size: 24px; margin: 0 0 6px; }
+.card .sub { color: var(--ink-600); font-size: 13.5px; margin-bottom: 28px; }
+
+/* Form fields */
+.field { margin-bottom: 18px; }
+.field label {
+    display: block;
+    font-size: 12.5px;
+    font-weight: 600;
+    letter-spacing: .03em;
+    text-transform: uppercase;
+    color: var(--ink-600);
+    margin-bottom: 6px;
+}
+.field input, .field select {
+    width: 100%;
+    padding: 12px 14px;
+    border: 1px solid var(--line);
+    border-radius: 6px;
+    font-size: 14.5px;
+    font-family: 'Inter', sans-serif;
+    background: var(--cream-100);
+    transition: border-color .12s ease, background .12s ease;
+}
+.field input:focus, .field select:focus {
+    outline: none;
+    border: 2px solid var(--maroon-700);
+    background: #fff;
+    box-shadow: 0 0 0 3px rgba(110, 20, 35, 0.2);
+}
+.field-row { display: flex; gap: 12px; }
+.field-row .field { flex: 1; }
+.field .hint { font-size: 11.5px; color: var(--ink-600); margin-top: 5px; }
+
+/* Alert messages */
+.alert {
+    padding: 12px 14px;
+    border-radius: 8px;
+    font-size: 13.5px;
+    margin-bottom: 18px;
+    display: none;
+    border-left: 4px solid;
+}
+.alert.show { display: block; animation: slideIn 0.25s ease-out; }
+@keyframes slideIn { from { opacity: 0; transform: translateY(-8px); } to { opacity: 1; transform: translateY(0); } }
+.alert-error {
+    background: linear-gradient(135deg, #fff5f5, #fbe9e9);
+    color: var(--red-700);
+    border-left-color: var(--red-700);
+}
+.alert-success {
+    background: linear-gradient(135deg, #f0fff0, #e8f4ee);
+    color: var(--green-700);
+    border-left-color: var(--green-700);
+}
+
+.foot-links { margin-top: 20px; text-align: center; font-size: 13.5px; color: var(--ink-600); }
+
+/* ==========================================================
+   App Shell (Dashboard, Transfer, Statement, Beneficiaries)
+   ========================================================== */
+.app-shell { display: flex; min-height: calc(100vh - 34px); }
+
+.sidebar {
+    width: 232px;
+    background: #fff;
+    border-right: 1px solid var(--line);
+    padding: 24px 0;
+    flex-shrink: 0;
+}
+.sidebar nav a {
+    display: flex; align-items: center; gap: 12px;
+    padding: 12px 24px;
+    font-size: 14px; font-weight: 500;
+    color: var(--ink-600);
+    text-decoration: none;
+    border-left: 3px solid transparent;
+}
+.sidebar nav a:hover { background: var(--cream-200); }
+.sidebar nav a.active { color: var(--maroon-700); border-left-color: var(--gold-500); background: var(--cream-200); font-weight: 700; }
+.sidebar nav a .dot { width: 6px; height: 6px; border-radius: 50%; background: currentColor; opacity: .5; }
+
+.main { flex: 1; padding: 32px 40px; max-width: 1080px; }
+.page-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+    margin-bottom: 28px;
+}
+.page-head h1 {
+    font-size: 24px;
+    margin: 0 0 4px;
+    font-weight: 600;
+    color: var(--ink-900);
+}
+.page-head .sub { color: var(--ink-600); font-size: 13.5px; }
+
+.grid-cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 18px; margin-bottom: 32px; }
+
+/* Balance cards (account summaries) */
+.balance-card {
+    background: linear-gradient(135deg, var(--maroon-700), var(--maroon-900));
+    color: #fff;
+    border-radius: var(--radius);
+    padding: 26px;
+    position: relative;
+    overflow: hidden;
+}
+.balance-card::after {
+    content: "";
+    position: absolute; right: -40px; top: -40px; width: 140px; height: 140px;
+    border-radius: 50%; border: 1px solid rgba(227,189,106,.3);
+}
+.balance-card .label { font-size: 11.5px; letter-spacing: .08em; text-transform: uppercase; color: var(--gold-300); }
+.balance-card .amount { font-family: 'Merriweather', serif; font-size: 32px; margin: 10px 0 4px; }
+.balance-card .meta { font-size: 12.5px; color: rgba(255,255,255,.75); }
+
+/* Stat cards (key metrics) */
+.stat-card {
+    background: linear-gradient(135deg, #fff, #f8f9fa);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    padding: 22px;
+}
+.stat-card .label { font-size: 11.5px; letter-spacing: .06em; text-transform: uppercase; color: var(--ink-600); }
+.stat-card .value { font-family: 'Merriweather', serif; font-size: 22px; margin-top: 8px; color: var(--maroon-700); }
+
+/* Content panels */
+.panel {
+    background: #fff;
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    padding: 24px;
+    margin-bottom: 24px;
+}
+.panel h3 { font-size: 16px; margin: 0 0 16px; }
+
+/* Tables */
+table { width: 100%; border-collapse: collapse; font-size: 13.5px; }
+th {
+    text-align: left;
+    font-size: 11px;
+    letter-spacing: .06em;
+    text-transform: uppercase;
+    color: var(--ink-600);
+    padding: 10px 12px;
+    border-bottom: 2px solid var(--line);
+}
+td { padding: 12px; border-bottom: 1px solid var(--cream-200); }
+tr:hover td { background: #faf7f2; }
+tr:last-child td { border-bottom: none; }
+
+/* Statement page specific table styling */
+#txnWrap table th:nth-child(2),
+#txnWrap table td:nth-child(2) {
+    color: var(--purple-500);
+    font-family: monospace;
+    font-size: 12px;
+}
+#txnWrap table td:nth-child(6) {
+    font-weight: 600;
+    color: var(--ink-900);
+    border-left: 2px solid;
+}
+#txnWrap table tr td:nth-child(6):has(span:only-child) {
+    border-left-color: var(--green-700);
+}
+
+/* Transaction type tags */
+.tag {
+    display: inline-block;
+    padding: 3px 9px;
+    border-radius: 20px;
+    font-size: 11px;
+    font-weight: 600;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.08);
+}
+.tag-credit {
+    background: linear-gradient(135deg, #e8f4ee, #d4f0e0);
+    border-left: 3px solid var(--green-700);
+    color: var(--green-700);
+}
+.tag-debit {
+    background: linear-gradient(135deg, #fbe9e9, #f4d4d4);
+    border-left: 3px solid var(--red-700);
+    color: var(--red-700);
+}
+
+/* Transfer-specific styling */
+#transferForm .btn-primary {
+    background: linear-gradient(135deg, var(--maroon-700), var(--maroon-900));
+    box-shadow: 0 2px 8px rgba(110, 20, 35, 0.25);
+}
+#transferForm .btn-primary:hover {
+    background: linear-gradient(135deg, var(--maroon-600), var(--maroon-800));
+}
+#successList li {
+    border-left: 3px solid var(--green-700);
+}
+
+/* Add Funds-specific styling */
+#depositForm .btn-primary {
+    background: linear-gradient(135deg, var(--maroon-700), var(--maroon-900));
+    box-shadow: 0 2px 8px rgba(110, 20, 35, 0.25);
+}
+#depositForm .btn-primary:hover {
+    background: linear-gradient(135deg, var(--maroon-600), var(--maroon-800));
+}
+
+/* Source option styling */
+#source option {
+    background: linear-gradient(135deg, var(--cream-100), var(--cream-200));
+    color: var(--ink-900);
+}
+
+/* Animated success checkmark */
+#stepSuccess .checkmark {
+    animation: pop 0.5s ease-out 0.3s forwards;
+}
+@keyframes pop {
+    0% { transform: scale(0.5); opacity: 0; }
+    70% { transform: scale(1.1); opacity: 1; }
+    100% { transform: scale(1); }
+}
+
+.empty-state { text-align: center; padding: 40px 20px; color: var(--ink-600); }
+
+/* Review/confirmation lists */
+.review-list { list-style: none; padding: 0; margin: 0 0 20px; }
+.review-list li { display: flex; justify-content: space-between; padding: 10px 0; border-bottom: 1px solid var(--cream-200); font-size: 14px; }
+.review-list li span:first-child { color: var(--ink-600); }
+.review-list li strong { font-weight: 600; }
+
+/* Multi-step flow indicators */
+.step-indicator { display: flex; gap: 6px; margin-bottom: 24px; }
+.step-indicator div { flex: 1; height: 3px; background: var(--line); border-radius: 3px; }
+.step-indicator div.done { background: var(--gold-500); }
+
+.badge-account {
+    display: inline-flex; align-items: center; gap: 6px;
+    background: var(--cream-200); border-radius: 20px; padding: 4px 10px; font-size: 12px; font-weight: 600;
+}
+
+/* ==========================================================
+   Account Details Grid (dashboard)
+   ========================================================== */
+.account-detail-grid {
+    display: flex;
+    gap: 24px;
+    flex-wrap: wrap;
+    width: 100%;
+}
+.detail-item {
+    flex: 1;
+    min-width: 150px;
+    position: relative;
+    overflow: hidden;
+    background: linear-gradient(135deg, var(--cream-100), var(--cream-200));
+    border-radius: var(--radius);
+    padding: 20px;
+    border-left: 4px solid var(--maroon-700);
+    transition: transform .15s ease, box-shadow .15s ease;
+}
+.detail-item:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.12);
+}
+.detail-label {
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--ink-600);
+    margin-bottom: 8px;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+}
+.detail-value {
+    font-family: 'Merriweather', serif;
+    font-size: 20px;
+    color: var(--ink-900);
+    font-weight: 700;
+    letter-spacing: 0.02em;
+}
+.detail-value.masked {
+    color: var(--ink-600);
+}
+
+/* Account details heading - simple and clean */
+#account-details-heading {
+    font-size: 16px;
+    margin: 0 0 20px;
+    font-weight: 600;
+    color: var(--ink-900);
+}
+
+/* Accent colors for different detail types - vibrant colorful UI */
+.detail-item.account-number {
+    border-left-color: var(--maroon-500);
+    background: linear-gradient(135deg, #fff5f7, #ffc2cc);
+    box-shadow: 0 6px 20px rgba(163, 38, 59, 0.4);
+}
+.detail-item.ifsc {
+    border-left-color: var(--gold-500);
+    background: linear-gradient(135deg, #fff9db, #ffecb3);
+    box-shadow: 0 6px 20px rgba(201, 150, 44, 0.4);
+}
+.detail-item.account-type {
+    border-left-color: var(--green-500);
+    background: linear-gradient(135deg, #e8f5e9, #b2dfdb);
+    box-shadow: 0 6px 20px rgba(46, 139, 87, 0.4);
+}
+.detail-item.balance {
+    border-left-color: #1e6b45;
+    background: linear-gradient(135deg, #e0f7fa, #b2ebf2);
+}
+
+/* ==========================================================
+   Responsive: Mobile (<760px)
+   ========================================================== */
+@media (max-width: 760px) {
+    .app-shell { flex-direction: column; }
+    .sidebar { width: 100%; border-right: none; border-bottom: 1px solid var(--line); }
+    .sidebar nav { display: flex; overflow-x: auto; }
+    .sidebar nav a { border-left: none; border-bottom: 3px solid transparent; white-space: nowrap; }
+    .sidebar nav a.active { border-left-color: transparent; border-bottom-color: var(--gold-500); }
+    .main { padding: 24px 18px; }
+}
+
+/* ==========================================================
+   Modal Overlay (used in beneficiaries page)
+   ========================================================== */
+.modal {
+    position: fixed;
+    top: 0; left: 0;
+    width: 100%; height: 100%;
+    background: rgba(0, 0, 0, 0.5);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 1000;
+}

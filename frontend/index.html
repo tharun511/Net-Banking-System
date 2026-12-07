@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Tharun Net Banking - A secure, modern net banking demo application built with Spring Boot and vanilla JavaScript">
+    <title>Tharun Net Banking — Home</title>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+<!-- Security announcement ticker -->
+<div class="ticker" role="marquee" aria-label="Security announcements">
+    <div class="ticker__track">
+        <span>⚠ Never share your MPIN, OTP or password with anyone, including bank staff.</span>
+        <span>NEFT / IMPS transfers processed instantly, 24×7.</span>
+        <span>Report a lost card immediately via Customer Care.</span>
+        <span>⚠ Never share your MPIN, OTP or password with anyone, including bank staff.</span>
+        <span>NEFT / IMPS transfers processed instantly, 24×7.</span>
+    </div>
+</div>
+
+<!-- Main navigation header -->
+<header class="topbar" role="banner">
+    <div class="topbar__brand">
+        <div class="crest" aria-hidden="true">T B</div>
+        <div class="topbar__brand-text">
+            Tharun Net Banking
+            <small>SECURE · DIGITAL · TRUSTED</small>
+        </div>
+    </div>
+    <nav class="topbar__actions" aria-label="Main navigation">
+        <a href="pages/login.html" class="btn btn-outline">Login</a>
+        <a href="pages/register.html" class="btn btn-gold">Open an Account</a>
+    </nav>
+</header>
+
+<!-- Welcome marketing section -->
+<main class="auth-shell" role="main">
+    <section class="auth-shell__panel" aria-labelledby="welcome-heading">
+        <h1 id="welcome-heading">Banking that moves<br>at the speed of your day.</h1>
+        <p>A net-banking experience — check balances, move funds instantly with NEFT/IMPS, manage payees, and download your statement, all from one dashboard.</p>
+        <div class="auth-shell__stats" aria-label="Key features">
+            <div><strong>24×7</strong><span>Fund transfers</span></div>
+            <div><strong>256-bit</strong><span>Encryption</span></div>
+            <div><strong>0</strong><span>Hidden fees</span></div>
+        </div>
+    </section>
+    <section class="auth-shell__form" aria-labelledby="cta-heading">
+        <div class="card">
+            <h2 id="cta-heading">Welcome</h2>
+            <a href="pages/login.html" class="btn btn-primary" style="display:block;text-align:center;text-decoration:none;margin-bottom:12px;">Login to your account</a>
+            <a href="pages/register.html" class="btn btn-outline" style="display:block;text-align:center;text-decoration:none;border-color:var(--maroon-700);color:var(--maroon-700);">Create a new account</a>
+            <p class="foot-links">Do not enter real banking credentials.</p>
+        </div>
+    </section>
+</main>
+
+</body>
+</html>

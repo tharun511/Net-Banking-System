@@ -1,0 +1,14 @@
+# Test beneficiary endpoint
+
+### Login to get token
+POST http://localhost:8082/api/auth/login
+Content-Type: application/json
+
+{"username":"testuser123","password":"testpass123"}
+
+### Add beneficiary
+POST http://localhost:8082/api/beneficiaries
+Content-Type: application/json
+Authorization: Bearer eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiJ0ZXN0dXNlcjEyMyIsImlhdCI6MTc5NjYzMDc5NCwiZXhwIjoxNzk2NjMyNTk0fQ.bdvPREnGl25YIysUYYae_nW0S32sc-hoQdAn32nG98M
+
+{"nickname":"Test Payee","accountNumber":"123456789012345","ifscCode":"UBIN0800001","bankName":"Test Bank"}

@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="View your full transaction statement with Tharun Net Banking.">
+    <title>Statement — Tharun Net Banking</title>
+    <link rel="stylesheet" href="../css/style.css">
+</head>
+<body>
+
+<!-- Skip link for keyboard users -->
+<a href="#main-content" class="skip-link">Skip to main content</a>
+
+<!-- Top navigation bar -->
+<header class="topbar" role="banner">
+    <div class="topbar__brand">
+        <div class="crest" aria-hidden="true">T B</div>
+        <div class="topbar__brand-text">
+            Tharun Net Banking<small>SECURE · DIGITAL · TRUSTED</small>
+        </div>
+    </div>
+    <div class="topbar__actions" aria-label="Header actions">
+        <span id="welcomeText" aria-live="polite" style="font-size:13.5px;color:rgba(255,255,255,.85);"></span>
+        <button class="btn btn-outline" id="logoutBtn">Log Out</button>
+    </div>
+</header>
+
+<!-- Main application layout -->
+<div class="app-shell">
+    <aside class="sidebar" aria-label="Main navigation">
+        <nav>
+            <a href="dashboard.html"><span class="dot" aria-hidden="true"></span> Dashboard</a>
+            <a href="add-funds.html"><span class="dot" aria-hidden="true"></span> Add Funds</a>
+            <a href="transfer.html"><span class="dot" aria-hidden="true"></span> Fund Transfer</a>
+            <a href="statement.html" class="active" aria-current="page"><span class="dot" aria-hidden="true"></span> Statement</a>
+            <a href="beneficiaries.html"><span class="dot" aria-hidden="true"></span> Manage Payees</a>
+        </nav>
+    </aside>
+
+    <main class="main" id="main-content" role="main">
+        <div class="page-head">
+            <div>
+                <h1>Account Statement</h1>
+                <div class="sub">Full transaction history for the selected account.</div>
+            </div>
+            <div class="field" style="margin:0;min-width:260px;">
+                <label for="accountSelect">Account</label>
+                <select id="accountSelect" name="accountSelect"></select>
+            </div>
+        </div>
+
+        <!-- Transaction list panel -->
+        <section class="panel" aria-labelledby="transactions-heading">
+            <h3 id="transactions-heading">Transactions</h3>
+            <div id="txnWrap" role="status" aria-live="polite"><div class="empty-state">Loading…</div></div>
+        </section>
+    </main>
+</div>
+
+<script src="../js/api.js"></script>
+<script>
+    // Ensure user is authenticated
+    requireAuth();
+    document.getElementById("welcomeText").textContent = "Hello, " + (sessionStorage.getItem("ub_username") || "");
+    document.getElementById("logoutBtn").addEventListener("click", logout);
+
+    /**
+     * Loads all user accounts and populates the account selector dropdown.
+     * Automatically loads the statement for the first account.
+     */
+    async function loadAccounts() {
+        const accounts = await Api.myAccounts();
+        const sel = document.getElementById("accountSelect");
+        sel.innerHTML = accounts.map(a => `<option value="${a.accountNumber}">${maskAccount(a.accountNumber)}</option>`).join("");
+        sel.addEventListener("change", () => loadStatement(sel.value));
+        if (accounts.length > 0) loadStatement(accounts[0].accountNumber);
+    }
+
+    /**
+     * Loads and displays the transaction statement for a specific account.
+     * @param {string} accountNumber - The account number to fetch statement for
+     */
+    async function loadStatement(accountNumber) {
+        const wrap = document.getElementById("txnWrap");
+        wrap.innerHTML = `<div class="empty-state">Loading…</div>`;
+        try {
+            const txns = await Api.statement(accountNumber);
+            if (txns.length === 0) {
+                wrap.innerHTML = `<div class="empty-state">No transactions found for this account yet.</div>`;
+                return;
+            }
+            const rows = txns.map(t => {
+                const isCredit = t.toAccount === accountNumber;
+                return `<tr>
+                    <td>${formatDate(t.transactionDate)}</td>
+                    <td>${t.referenceNumber}</td>
+                    <td>${t.remarks || t.transactionType}${t.beneficiaryName ? ' · ' + t.beneficiaryName : ''}</td>
+                    <td><span class="tag ${isCredit ? 'tag-credit' : 'tag-debit'}">${isCredit ? 'CREDIT' : 'DEBIT'}</span></td>
+                    <td style="text-align:right;font-weight:600;color:${isCredit ? 'var(--green-700)' : 'var(--red-700)'}">${isCredit ? '+' : '-'} ${formatCurrency(t.amount)}</td>
+                    <td style="text-align:right;">${formatCurrency(t.balanceAfter)}</td>
+                </tr>`;
+            }).join("");
+            wrap.innerHTML = `<table>
+                <thead><tr><th>Date</th><th>Reference No.</th><th>Details</th><th>Type</th><th style="text-align:right;">Amount</th><th style="text-align:right;">Balance</th></tr></thead>
+                <tbody>${rows}</tbody>
+            </table>`;
+        } catch (err) {
+            wrap.innerHTML = `<div class="empty-state">Could not load statement: ${err.message}</div>`;
+        }
+    }
+
+    // Load accounts and initial statement on page load
+    loadAccounts();
+</script>
+</body>
+</html>

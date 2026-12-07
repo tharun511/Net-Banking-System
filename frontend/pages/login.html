@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Log in to your Tharun Net Banking account securely.">
+    <title>Login — Tharun Net Banking</title>
+    <link rel="stylesheet" href="../css/style.css">
+</head>
+<body>
+
+<!-- Skip link for keyboard users -->
+<a href="#main-content" class="skip-link">Skip to main content</a>
+
+<!-- Top navigation bar -->
+<header class="topbar" role="banner">
+    <div class="topbar__brand">
+        <a href="../index.html" aria-label="Tharun Net Banking — Home">
+            <div class="crest" aria-hidden="true">T B</div>
+            <div class="topbar__brand-text">
+                Tharun Net Banking<small>SECURE · DIGITAL · TRUSTED</small>
+            </div>
+        </a>
+    </div>
+    <div class="topbar__actions" aria-label="Header actions">
+        <a href="register.html" class="btn btn-outline">Open an Account</a>
+    </div>
+</header>
+
+<!-- Login form panel -->
+<main class="auth-shell" id="main-content" role="main">
+    <div class="auth-shell__panel" aria-labelledby="login-heading">
+        <h1 id="login-heading">Log in to manage your money, securely.</h1>
+        <p>Your session is protected with a signed JWT and auto-expires after 30 minutes of token validity, just like a real net-banking session timeout.</p>
+    </div>
+    <div class="auth-shell__form" aria-labelledby="login-form-heading">
+        <div class="card">
+            <h2 id="login-form-heading">Account Login</h2>
+            <p class="sub">Enter the username and password you registered with.</p>
+
+            <div id="alertBox" class="alert alert-error" role="alert" aria-live="polite"></div>
+
+            <form id="loginForm" novalidate>
+                <div class="field">
+                    <label for="username">Username</label>
+                    <input type="text" id="username" name="username" autocomplete="username" required>
+                </div>
+                <div class="field">
+                    <label for="password">Password</label>
+                    <input type="password" id="password" name="password" autocomplete="current-password" required>
+                </div>
+                <button type="submit" class="btn btn-primary" id="loginBtn">Log In Securely</button>
+            </form>
+            <p class="foot-links">New here? <a href="register.html" style="color:var(--maroon-700);font-weight:600;">Create an account</a></p>
+        </div>
+    </div>
+</main>
+
+<script src="../js/api.js"></script>
+<script>
+    // Get form elements
+    const form = document.getElementById("loginForm");
+    const alertBox = document.getElementById("alertBox");
+    const loginBtn = document.getElementById("loginBtn");
+
+    // Handle login form submission
+    form.addEventListener("submit", async (e) => {
+        e.preventDefault();
+        alertBox.classList.remove("show");
+        loginBtn.disabled = true;
+        loginBtn.textContent = "Logging in…";
+
+        try {
+            // Send login request to API
+            const data = await Api.login({
+                username: document.getElementById("username").value.trim(),
+                password: document.getElementById("password").value
+            });
+
+            // Store authentication tokens
+            sessionStorage.setItem("ub_token", data.token);
+            sessionStorage.setItem("ub_username", data.username);
+
+            // Redirect to dashboard
+            window.location.href = "dashboard.html";
+        } catch (err) {
+            alertBox.textContent = err.message;
+            alertBox.classList.add("show");
+            loginBtn.disabled = false;
+            loginBtn.textContent = "Log In Securely";
+        }
+    });
+</script>
+</body>
+</html>

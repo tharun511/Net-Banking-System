@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Dashboard — view your account balances and recent transactions with Tharun Net Banking.">
+    <title>Dashboard — Tharun Net Banking</title>
+    <link rel="stylesheet" href="../css/style.css">
+</head>
+<body>
+
+<!-- Skip link for keyboard users -->
+<a href="#main-content" class="skip-link">Skip to main content</a>
+
+<!-- Top navigation bar -->
+<header class="topbar" role="banner">
+    <div class="topbar__brand">
+        <div class="crest" aria-hidden="true">T B</div>
+        <div class="topbar__brand-text">
+            Tharun Net Banking<small>SECURE · DIGITAL · TRUSTED</small>
+        </div>
+    </div>
+    <div class="topbar__actions" aria-label="Header actions">
+        <span id="welcomeText" aria-live="polite" style="font-size:13.5px;color:rgba(255,255,255,.85);"></span>
+        <button class="btn btn-outline" id="logoutBtn">Log Out</button>
+    </div>
+</header>
+
+<!-- Main application layout with sidebar and content area -->
+<div class="app-shell">
+    <aside class="sidebar" aria-label="Main navigation">
+        <nav>
+            <a href="dashboard.html" class="active" aria-current="page"><span class="dot" aria-hidden="true"></span> Dashboard</a>
+            <a href="add-funds.html"><span class="dot" aria-hidden="true"></span> Add Funds</a>
+            <a href="transfer.html"><span class="dot" aria-hidden="true"></span> Fund Transfer</a>
+            <a href="statement.html"><span class="dot" aria-hidden="true"></span> Statement</a>
+            <a href="beneficiaries.html"><span class="dot" aria-hidden="true"></span> Manage Payees</a>
+        </nav>
+    </aside>
+
+    <main class="main" id="main-content" role="main">
+        <div class="page-head">
+            <div>
+                <h1 id="greeting">Welcome back</h1>
+                <div class="sub">Here's what's happening with your accounts today.</div>
+            </div>
+            <a href="add-funds.html" class="btn btn-primary" style="text-decoration:none;width:auto;">+ Add Funds</a>
+        </div>
+
+        <div class="grid-cards" id="accountCards" aria-label="Account balances">
+            <!-- Account balance cards populated by JavaScript -->
+        </div>
+
+        <section class="panel" aria-labelledby="account-details-heading">
+            <h3 id="account-details-heading">Your Account Details</h3>
+            <div id="accountDetails" class="empty-state" role="status" aria-live="polite">Loading account details…</div>
+        </section>
+
+        <section class="panel" aria-labelledby="recent-transactions-heading">
+            <h3 id="recent-transactions-heading">Recent Transactions</h3>
+            <div id="recentTxnWrap" role="status" aria-live="polite">
+                <div class="empty-state">Loading recent activity…</div>
+            </div>
+        </section>
+    </main>
+</div>
+
+<script src="../js/api.js"></script>
+<script>
+    // Ensure user is authenticated
+    requireAuth();
+
+    // Display logged-in user's name
+    document.getElementById("welcomeText").textContent = "Hello, " + (sessionStorage.getItem("ub_username") || "");
+
+    document.getElementById("logoutBtn").addEventListener("click", logout);
+
+    /**
+     * Loads and displays the dashboard content including:
+     * - User's full name greeting
+     * - Account balance cards
+     * - Customer ID display
+     * - Recent transactions (last 6)
+     */
+    async function loadDashboard() {
+        try {
+            // Fetch profile and accounts in parallel
+            const [profile, accounts] = await Promise.all([Api.myProfile(), Api.myAccounts()]);
+
+            // Set personalized greeting
+            const firstName = profile.fullName.split(" ")[0];
+            document.getElementById("greeting").textContent = `Welcome back, ${firstName}`;
+
+            // Display account number in a visible way (not masked)
+            if (accounts.length > 0) {
+                const accNum = accounts[0].accountNumber;
+                const welcomeText = document.getElementById("welcomeText");
+                welcomeText.textContent = `Account: ${accNum}`;
+            }
+
+            const cardsWrap = document.getElementById("accountCards");
+            cardsWrap.innerHTML = "";
+
+            // Create balance cards for each account
+            accounts.forEach(acc => {
+                const card = document.createElement("div");
+                card.className = "balance-card";
+                card.innerHTML = `
+                    <div class="label">${acc.accountType} ACCOUNT</div>
+                    <div class="amount">${formatCurrency(acc.balance)}</div>
+                    <div class="meta">${maskAccount(acc.accountNumber)} &nbsp;·&nbsp; ${acc.ifscCode}</div>
+                `;
+                cardsWrap.appendChild(card);
+            });
+
+            // Create customer ID card
+            const custCard = document.createElement("div");
+            custCard.className = "stat-card";
+            custCard.innerHTML = `
+                <div class="label">Customer ID</div>
+                <div class="value">${profile.customerId}</div>
+            `;
+            cardsWrap.appendChild(custCard);
+
+            // Load recent transactions from the first account
+            if (accounts.length > 0) {
+                const txns = await Api.statement(accounts[0].accountNumber);
+                const wrap = document.getElementById("recentTxnWrap");
+
+                if (txns.length === 0) {
+                    wrap.innerHTML = `<div class="empty-state">No transactions yet. Once you make a transfer, it'll show up here.</div>`;
+                } else {
+                    // Show last 6 transactions
+                    const rows = txns.slice(0, 6).map(t => {
+                        const isCredit = t.toAccount === accounts[0].accountNumber;
+                        return `<tr>
+                            <td>${formatDate(t.transactionDate)}</td>
+                            <td>${t.remarks || t.transactionType}</td>
+                            <td><span class="tag ${isCredit ? 'tag-credit' : 'tag-debit'}">${isCredit ? 'CREDIT' : 'DEBIT'}</span></td>
+                            <td style="text-align:right;font-weight:600;color:${isCredit ? 'var(--green-700)' : 'var(--red-700)'}">${isCredit ? '+' : '-'} ${formatCurrency(t.amount)}</td>
+                        </tr>`;
+                    }).join("");
+
+                    wrap.innerHTML = `<table><thead><tr><th>Date</th><th>Details</th><th>Type</th><th style="text-align:right;">Amount</th></tr></thead><tbody>${rows}</tbody></table>`;
+                }
+            } else {
+                document.getElementById("recentTxnWrap").innerHTML = `<div class="empty-state">No accounts found.</div>`;
+            }
+
+            // Display account details section
+            if (accounts.length > 0) {
+                const acc = accounts[0];
+                document.getElementById("accountDetails").innerHTML = `
+                    <div class="account-detail-grid">
+                        <div class="detail-item account-number">
+                            <div class="detail-label">Account Number</div>
+                            <div class="detail-value">${acc.accountNumber}</div>
+                        </div>
+                        <div class="detail-item ifsc">
+                            <div class="detail-label">IFSC Code</div>
+                            <div class="detail-value">${acc.ifscCode}</div>
+                        </div>
+                        <div class="detail-item account-type">
+                            <div class="detail-label">Account Type</div>
+                            <div class="detail-value">${acc.accountType}</div>
+                        </div>
+                    </div>
+                `;
+            }
+        } catch (err) {
+            document.getElementById("recentTxnWrap").innerHTML = `<div class="empty-state">Could not load data: ${err.message}</div>`;
+        }
+    }
+
+    // Load dashboard content on page load
+    loadDashboard();
+</script>
+</body>
+</html>

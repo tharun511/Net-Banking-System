@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Manage your saved payees/beneficiaries for faster transfers with Tharun Net Banking.">
+    <title>Manage Payees — Tharun Net Banking</title>
+    <link rel="stylesheet" href="../css/style.css">
+</head>
+<body>
+
+<!-- Skip link for keyboard users -->
+<a href="#main-content" class="skip-link">Skip to main content</a>
+
+<!-- Top navigation bar -->
+<header class="topbar" role="banner">
+    <div class="topbar__brand">
+        <div class="crest" aria-hidden="true">T B</div>
+        <div class="topbar__brand-text">
+            Tharun Net Banking<small>SECURE · DIGITAL · TRUSTED</small>
+        </div>
+    </div>
+    <div class="topbar__actions" aria-label="Header actions">
+        <span id="welcomeText" aria-live="polite" style="font-size:13.5px;color:rgba(255,255,255,.85);"></span>
+        <button class="btn btn-outline" id="logoutBtn">Log Out</button>
+    </div>
+</header>
+
+<!-- Main application layout -->
+<div class="app-shell">
+    <aside class="sidebar" aria-label="Main navigation">
+        <nav>
+            <a href="dashboard.html"><span class="dot" aria-hidden="true"></span> Dashboard</a>
+            <a href="add-funds.html"><span class="dot" aria-hidden="true"></span> Add Funds</a>
+            <a href="transfer.html"><span class="dot" aria-hidden="true"></span> Fund Transfer</a>
+            <a href="statement.html"><span class="dot" aria-hidden="true"></span> Statement</a>
+            <a href="beneficiaries.html" class="active" aria-current="page"><span class="dot" aria-hidden="true"></span> Manage Payees</a>
+        </nav>
+    </aside>
+
+    <main class="main" id="main-content" role="main">
+        <div class="page-head">
+            <div>
+                <h1>Manage Payees</h1>
+                <div class="sub">Save frequent beneficiaries for faster transfers.</div>
+            </div>
+        </div>
+
+        <!-- Add new payee form -->
+        <section class="panel" aria-labelledby="add-payee-heading">
+            <h3 id="add-payee-heading">Add a New Payee</h3>
+            <div id="alertBox" class="alert alert-error" role="alert" aria-live="polite"></div>
+            <div id="successBox" class="alert alert-success" role="status" aria-live="polite"></div>
+            <form id="addForm" novalidate>
+                <div class="field-row">
+                    <div class="field">
+                        <label for="nickname">Nickname</label>
+                        <input type="text" id="nickname" name="nickname" required placeholder="e.g. Mom, Landlord">
+                    </div>
+                    <div class="field">
+                        <label for="accountNumber">Account Number</label>
+                        <input type="text" id="accountNumber" name="accountNumber" required>
+                    </div>
+                </div>
+                <div class="field-row">
+                    <div class="field">
+                        <label for="ifscCode">IFSC Code</label>
+                        <input type="text" id="ifscCode" name="ifscCode" required placeholder="UBIN0XXXXXX">
+                    </div>
+                    <div class="field">
+                        <label for="bankName">Bank Name (optional)</label>
+                        <input type="text" id="bankName" name="bankName" placeholder="Tharun Net Banking">
+                    </div>
+                </div>
+                <button type="submit" class="btn btn-primary" style="max-width:200px;">Add Payee</button>
+            </form>
+        </section>
+
+        <!-- Saved payees list -->
+        <section class="panel" aria-labelledby="saved-payees-heading">
+            <h3 id="saved-payees-heading">Saved Payees</h3>
+            <div id="listWrap" role="status" aria-live="polite"><div class="empty-state">Loading…</div></div>
+        </section>
+    </main>
+</div>
+
+<!-- Delete confirmation modal -->
+<div id="deleteModal" class="modal" role="dialog" aria-modal="true" aria-labelledby="delete-modal-heading" style="display:none;">
+    <div class="card" style="max-width:380px;">
+        <h3 id="delete-modal-heading" style="margin-top:0;font-size:18px;">Delete Payee</h3>
+        <p id="deleteConfirmMsg" style="margin-bottom:16px;color:var(--ink-600);"></p>
+        <div style="display:flex;gap:12px;">
+            <button class="btn btn-outline" type="button" onclick="closeModal()">Cancel</button>
+            <button class="btn btn-danger-outline" id="confirmDeleteBtn" type="button" onclick="executeDelete()">Delete</button>
+        </div>
+    </div>
+</div>
+
+<script src="../js/api.js"></script>
+<script>
+    // Ensure user is authenticated
+    requireAuth();
+    document.getElementById("welcomeText").textContent = "Hello, " + (sessionStorage.getItem("ub_username") || "");
+    document.getElementById("logoutBtn").addEventListener("click", logout);
+
+    let deleteId = null;
+
+    /**
+     * Loads and displays all saved beneficiaries for the current user.
+     */
+    async function loadBeneficiaries() {
+        const wrap = document.getElementById("listWrap");
+        try {
+            const list = await Api.beneficiaries();
+
+            if (list.length === 0) {
+                wrap.innerHTML = `<div class="empty-state">No payees saved yet. Add one above to get started.</div>`;
+                return;
+            }
+
+            // Render table with all beneficiaries including delete button
+            wrap.innerHTML = `<table>
+                <thead><tr><th>Nickname</th><th>Account Number</th><th>IFSC</th><th>Bank</th><th>Status</th><th style="width:70px;"></th></tr></thead>
+                <tbody>${list.map(b => `<tr data-id="${b.id}">
+                    <td>${b.nickname}</td>
+                    <td>${b.accountNumber}</td>
+                    <td>${b.ifscCode}</td>
+                    <td>${b.bankName}</td>
+                    <td><span class="tag tag-credit">${b.status}</span></td>
+                    <td><button class="btn-link" type="button" onclick="confirmDelete(${b.id}, '${b.nickname.replace(/'/g, "\\'")}')" style="font-size:14px;color:#a3222f;">Delete</button></td>
+                </tr>`).join("")}</tbody>
+            </table>`;
+        } catch (err) {
+            wrap.innerHTML = `<div class="empty-state">Could not load payees: ${err.message}</div>`;
+        }
+    }
+
+    /**
+     * Opens delete confirmation modal for a beneficiary.
+     * @param {number} id - The beneficiary ID
+     * @param {string} nickname - The beneficiary's nickname
+     */
+    function confirmDelete(id, nickname) {
+        document.getElementById("deleteConfirmMsg").textContent = `Delete payee "${nickname}"? This cannot be undone.`;
+        document.getElementById("deleteModal").style.display = "block";
+        document.getElementById("confirmDeleteBtn").focus();
+        deleteId = id;
+    }
+
+    /**
+     * Closes the delete confirmation modal.
+     */
+    function closeModal() {
+        document.getElementById("deleteModal").style.display = "none";
+        deleteId = null;
+    }
+
+    /**
+     * Confirms and executes the delete operation.
+     */
+    async function executeDelete() {
+        const id = deleteId;
+        const alertBox = document.getElementById("alertBox");
+        const successBox = document.getElementById("successBox");
+        closeModal();
+        alertBox.classList.remove("show");
+        successBox.classList.remove("show");
+
+        try {
+            await Api.deleteBeneficiary(id);
+            successBox.textContent = "Payee deleted successfully.";
+            successBox.classList.add("show");
+            loadBeneficiaries();
+        } catch (err) {
+            alertBox.textContent = err.message;
+            alertBox.classList.add("show");
+        }
+    }
+
+    // Handle add payee form submission
+    document.getElementById("addForm").addEventListener("submit", async (e) => {
+        e.preventDefault();
+        const alertBox = document.getElementById("alertBox");
+        const successBox = document.getElementById("successBox");
+        alertBox.classList.remove("show");
+        successBox.classList.remove("show");
+
+        try {
+            // Submit new beneficiary to API
+            await Api.addBeneficiary({
+                nickname: document.getElementById("nickname").value.trim(),
+                accountNumber: document.getElementById("accountNumber").value.trim(),
+                ifscCode: document.getElementById("ifscCode").value.trim(),
+                bankName: document.getElementById("bankName").value.trim()
+            });
+
+            // Show success and refresh list
+            successBox.textContent = "Payee added successfully.";
+            successBox.classList.add("show");
+            document.getElementById("addForm").reset();
+            loadBeneficiaries();
+        } catch (err) {
+            alertBox.textContent = err.message;
+            alertBox.classList.add("show");
+        }
+    });
+
+    // Load beneficiaries on page load
+    loadBeneficiaries();
+</script>
+</body>
+</html>
